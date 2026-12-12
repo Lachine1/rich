@@ -107,6 +107,14 @@ def test_parse_error() -> None:
     with pytest.raises(ColorParseError):
         Color.parse("rgb(0,0,0,0)")
     with pytest.raises(ColorParseError):
+        Color.parse("rgb(1,,3)")
+    with pytest.raises(ColorParseError):
+        Color.parse("rgb(,1,2)")
+    with pytest.raises(ColorParseError):
+        Color.parse("rgb(1,2,)")
+    with pytest.raises(ColorParseError):
+        Color.parse("rgb(1, ,3)")
+    with pytest.raises(ColorParseError):
         Color.parse("nosuchcolor")
     with pytest.raises(ColorParseError):
         Color.parse("#xxyyzz")
