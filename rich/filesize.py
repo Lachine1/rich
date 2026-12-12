@@ -30,7 +30,11 @@ def _to_str(
 
     for i, suffix in enumerate(suffixes, 2):  # noqa: B007
         unit = base**i
-        if size < unit:
+        # Check the rounded value, not just the raw size: a size just below
+        # the unit boundary can round up to `base` of the smaller unit when
+        # formatted, e.g. 999_950 bytes should render as "1.0 MB" rather than
+        # "1,000.0 kB".
+        if size < unit and round(base * size / unit, precision) < base:
             break
     return "{:,.{precision}f}{separator}{}".format(
         (base * size / unit),
@@ -41,10 +45,14 @@ def _to_str(
 
 
 def pick_unit_and_suffix(size: int, suffixes: list[str], base: int) -> tuple[int, str]:
-    """Pick a suffix and base for the given size."""
+    """Pick a suffix and base for the given size.
+
+    Callers format ``size / unit`` with one decimal place, so a size that
+    rounds up to ``base`` of the smaller unit is promoted to the next unit.
+    """
     for i, suffix in enumerate(suffixes):
         unit = base**i
-        if size < unit * base:
+        if size < unit * base and round(size / unit, 1) < base:
             break
     return unit, suffix
 

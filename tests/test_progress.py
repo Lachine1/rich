@@ -157,6 +157,14 @@ def test_download_progress_uses_decimal_units() -> None:
     assert rendered_progress == expected
 
 
+def test_download_progress_rounds_up_at_unit_boundary() -> None:
+    column = DownloadColumn()
+    test_task = Task(TaskID(1), "test", 999_999, 999_999, _get_time=lambda: 1.0)
+    rendered_progress = str(column.render(test_task))
+    expected = "1.0/1.0 MB"
+    assert rendered_progress == expected
+
+
 def test_download_progress_uses_binary_units() -> None:
     column = DownloadColumn(binary_units=True)
     test_task = Task(1, "test", 1024, 512, _get_time=lambda: 1.0)

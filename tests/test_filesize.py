@@ -14,7 +14,21 @@ def test_traditional():
     assert filesize.decimal(1111, separator="") == "1.1kB"
 
 
+def test_traditional_rounds_up_to_next_unit():
+    assert filesize.decimal(999_499) == "999.5 kB"
+    assert filesize.decimal(999_950) == "1.0 MB"
+    assert filesize.decimal(999_999) == "1.0 MB"
+    assert filesize.decimal(999_999_999) == "1.0 GB"
+
+
 def test_pick_unit_and_suffix():
     units = ["bytes", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"]
     assert filesize.pick_unit_and_suffix(50, units, 1024) == (1, "bytes")
     assert filesize.pick_unit_and_suffix(2048, units, 1024) == (1024, "KB")
+
+
+def test_pick_unit_and_suffix_rounds_up_to_next_unit():
+    units = ["bytes", "kB", "MB", "GB"]
+    assert filesize.pick_unit_and_suffix(999_949, units, 1000) == (1000, "kB")
+    assert filesize.pick_unit_and_suffix(999_950, units, 1000) == (1_000_000, "MB")
+    assert filesize.pick_unit_and_suffix(999_999, units, 1000) == (1_000_000, "MB")
